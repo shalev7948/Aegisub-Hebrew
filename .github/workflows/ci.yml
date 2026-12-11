@@ -331,9 +331,12 @@ jobs:
     name: Windows - sign executable
     needs: [build, release-version]
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/ci/windows-signing'
+    # Free OSS signing by SignPath Foundation (Azure version: sign-windows.yml)
     permissions:
-      id-token: write
-    uses: ./.github/workflows/sign-windows.yml
+      actions: read
+      contents: read
+    uses: ./.github/workflows/sign-windows-signpath.yml
+    secrets: inherit
     with:
       artifact: Windows signing - unsigned executable
       signed-artifact: Windows signing - signed executable
@@ -379,9 +382,12 @@ jobs:
   windows-sign-installer:
     name: Windows - sign installer
     needs: windows-package
+    # Free OSS signing by SignPath Foundation (Azure version: sign-windows.yml)
     permissions:
-      id-token: write
-    uses: ./.github/workflows/sign-windows.yml
+      actions: read
+      contents: read
+    uses: ./.github/workflows/sign-windows-signpath.yml
+    secrets: inherit
     with:
       artifact: Windows signing - unsigned installer
       signed-artifact: Windows MSVC Release - installer
