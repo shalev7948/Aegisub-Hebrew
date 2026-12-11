@@ -72,6 +72,10 @@ jobs:
         with:
           fetch-depth: '0'
 
+      # Forks have no release tags; the version scripts need them (RESOURCE_BASE_VERSION)
+      - name: Fetch upstream release tags
+        run: git fetch --tags --force https://github.com/TypesettingTools/Aegisub.git
+
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
