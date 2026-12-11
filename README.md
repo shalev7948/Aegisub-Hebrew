@@ -1,4 +1,34 @@
-# Aegisub
+# Aegisub Hebrew
+
+**Aegisub Hebrew** is a fork of [Aegisub](https://github.com/TypesettingTools/Aegisub), the free subtitle editor, made for Hebrew translators:
+
+- Hebrew interface translation
+- Right-to-left editing box for Hebrew text, while the main window stays left-to-right
+- Automatic RLM marks on Hebrew lines, so punctuation shows in the right place
+- Hebrew punctuation-fix macros and a Hebrew spell-check dictionary
+- Its own logo and settings folder, and it installs side by side with regular Aegisub
+
+Downloads: see [Releases](https://github.com/shalev7948/Aegisub-Hebrew/releases). Everything is built from this repository by GitHub Actions.
+
+License: same as Aegisub (BSD-style; see [LICENCE](LICENCE)).
+
+## עברית
+
+**Aegisub עברית** היא גרסה של עורך הכתוביות החינמי Aegisub, מותאמת למתרגמים לעברית: ממשק בעברית, תיבת עריכה מימין לשמאל, סימני RLM אוטומטיים לפיסוק נכון, תיקון פיסוק, מילון בדיקת איות עברי, לוגו משלה, והתקנה ליד Aegisub הרגיל בלי להתנגש בו. הורדה: בעמוד [Releases](https://github.com/shalev7948/Aegisub-Hebrew/releases).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [shalev7948](https://github.com/shalev7948)
+- Approvers: [shalev7948](https://github.com/shalev7948)
+
+Only binaries built by GitHub Actions from this repository are signed, and every release signing request is approved by hand.
+Code from outside contributors (pull requests) is reviewed by a team member before it is merged.
+
+Privacy policy: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+## About upstream Aegisub
 
 For binaries and general information [see the homepage](http://aegisub.org).
 
