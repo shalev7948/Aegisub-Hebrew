@@ -65,8 +65,8 @@ jobs:
       - name: Add Hebrew logo and readme
         run: |
           D="$APPDIR"
-          # Blue Hebrew logo as a separate file (the exe icon itself stays untouched, so the signature stays valid)
-          cp src/bitmaps/windows/icon.ico "$D/Aegisub-Hebrew.ico"
+          # Hebrew-edition logo (orange speech bubble) as a separate file (the exe icon itself stays untouched, so the signature stays valid)
+          cp packages/hebrew-pack/Aegisub-Hebrew.ico "$D/Aegisub-Hebrew.ico"
           cat > "$D/קרא אותי - Aegisub עברית.txt" <<'EOF'
           Aegisub עברית (נייד)
           =====================
@@ -75,9 +75,9 @@ jobs:
           תיקון פיסוק לעברית (בתפריט אוטומציה) ומילון עברי.
           כל ההגדרות נשמרות בתיקייה הזו, כך ש-Aegisub הרגיל שמותקן במחשב לא מושפע.
 
-          קיצור דרך על שולחן העבודה עם הלוגו הכחול
+          קיצור דרך על שולחן העבודה עם הלוגו של הגרסה העברית
           -----------------------------------------
-          1. לוחצים בכפתור הימני על aegisub.exe ובוחרים "הצג אפשרויות נוספות" ואז "שלח אל" ואז "שולחן העבודה (צור קיצור דרך)".
+          1. לוחצים בכפתור הימני על Aegisub-Hebrew.exe ובוחרים "הצג אפשרויות נוספות" ואז "שלח אל" ואז "שולחן העבודה (צור קיצור דרך)".
           2. על שולחן העבודה: לוחצים בכפתור הימני על קיצור הדרך החדש ובוחרים "מאפיינים".
           3. בלשונית "קיצור דרך" לוחצים "שנה סמל..." ואז "עיון...", ובוחרים את הקובץ Aegisub-Hebrew.ico מהתיקייה הזו. לוחצים "אישור".
           4. אפשר גם לשנות את השם של קיצור הדרך ל-"Aegisub עברית".
@@ -86,9 +86,9 @@ jobs:
           ---------------------
           1. לוחצים בכפתור הימני על קובץ כתוביות (למשל .ass או .srt) ובוחרים "פתח באמצעות" ואז "בחר אפליקציה אחרת".
           2. גוללים למטה ולוחצים "בחר אפליקציה במחשב שלך" (או "חפש אפליקציה אחרת במחשב זה").
-          3. בוחרים את aegisub.exe מהתיקייה הזו.
+          3. בוחרים את Aegisub-Hebrew.exe מהתיקייה הזו.
           מעכשיו הגרסה הזו תופיע ברשימת "פתח באמצעות".
-          שימו לב: ברשימה שתי הגרסאות נקראות Aegisub. אפשר להבדיל ביניהן לפי התיקייה.
+          לתוכנה בגרסה הזו קוראים Aegisub-Hebrew.exe (במקום aegisub.exe), ולכן היא מופיעה בנפרד מ-Aegisub הרגיל.
           EOF
 
       - name: Verify official files are untouched
@@ -98,6 +98,15 @@ jobs:
           grep -v '/config\.json$' ../official-files.sha256 | sha256sum -c --quiet -
           echo "All official files (including aegisub.exe) are unchanged."
           sha256sum "$(find . -iname aegisub.exe | head -n1)"
+
+      - name: Rename exe to Aegisub-Hebrew.exe (same bytes, signature intact)
+        run: |
+          EXE=$(find official -iname aegisub.exe | head -n1)
+          BEFORE=$(sha256sum "$EXE" | cut -d' ' -f1)
+          mv "$EXE" "$APPDIR/Aegisub-Hebrew.exe"
+          AFTER=$(sha256sum "$APPDIR/Aegisub-Hebrew.exe" | cut -d' ' -f1)
+          echo "before $BEFORE after $AFTER"
+          test "$BEFORE" = "$AFTER"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
