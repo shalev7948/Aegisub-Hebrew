@@ -8,8 +8,8 @@
 #include "fragment_strings.iss"
 
 [Setup]
-AppID={{24BC8B57-716C-444F-B46B-A3349B9164C5}
-DefaultDirName={commonpf}\Aegisub
+AppID={{7E3A9C41-5B2D-4F8E-9A16-D0C4B8E2F537}
+DefaultDirName={commonpf}\Aegisub Hebrew
 PrivilegesRequired=poweruser
 #ifdef ARM64
 ArchitecturesInstallIn64BitMode=arm64
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 #endif
 
 #include "fragment_mainprogram.iss"
-#include "fragment_associations.iss"
+; Hebrew edition: no file associations, so the official Aegisub keeps them
 #ifndef ARM64
 ; The bundled VSFilter binary is x64-only.
 #include "fragment_codecs.iss"
@@ -42,14 +42,14 @@ end;
 
 function InitializeSetup: Boolean;
 begin
-  Result := InitializeSetupMigration;
+  // Hebrew edition installs side by side: never migrate or remove another Aegisub
+  Result := True;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Updates: String;
 begin
-  CurStepChangedMigration(CurStep);
 
   if CurStep = ssPostInstall then
   begin
