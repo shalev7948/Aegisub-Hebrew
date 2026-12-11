@@ -167,6 +167,8 @@ public:
 	/// Update the text of the line from parsed blocks
 	void UpdateText(std::vector<std::unique_ptr<AssDialogueBlock>>& blocks);
 	std::string GetEntryData() const;
+	/// Wrap each Hebrew line of the text in RLM marks (bidi fix for renderers)
+	static std::string AddHebrewRLM(std::string const& text);
 
 	/// Does this line collide with the passed line?
 	bool CollidesWith(const AssDialogue *target) const;
