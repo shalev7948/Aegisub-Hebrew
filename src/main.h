@@ -66,9 +66,6 @@ public:
 	AegisubApp();
 	AegisubLocale locale;
 
-	/// Hebrew (and other RTL) interface languages lay windows out right to left
-	wxLayoutDirection GetLayoutDirection() const override;
-
 	agi::Context& NewProjectContext();
 	void CloseAll();
 
