@@ -94,8 +94,13 @@ SubsTextEditCtrl::SubsTextEditCtrl(wxWindow* parent, wxSize wsize, long style, a
 	SetWrapMode(wxSTC_WRAP_WORD);
 	SetMarginWidth(1,0);
 	// Hebrew interface: type right to left by default
-	if (wxTheApp && wxTheApp->GetLayoutDirection() == wxLayout_RightToLeft)
-		SetLayoutDirection(wxLayout_RightToLeft);
+	// (only this text box; the window layout stays left to right like upstream)
+	{
+		auto lang = OPT_GET("App/Language")->GetString();
+		if (boost::starts_with(lang, "he") || boost::starts_with(lang, "iw") ||
+			(lang.empty() && wxLocale::GetSystemLanguage() == wxLANGUAGE_HEBREW))
+			SetLayoutDirection(wxLayout_RightToLeft);
+	}
 	UsePopUp(wxSTC_POPUP_NEVER);
 	SetStyles();
 
