@@ -182,12 +182,50 @@ std::string AssDialogue::GetEntryData() const {
 		str += '}';
 	}
 
+	std::string text;
+	text.reserve(Text.get().size());
 	for (auto c : Text.get()) {
 		if (c != '\n' && c != '\r')
-			str += c;
+			text += c;
 	}
+	str += AddHebrewRLM(text);
 
 	return str;
+}
+
+// Wrap every Hebrew line (split at \N / \n) in RLM marks, so punctuation
+// sits at the end of the sentence in renderers that use a left-to-right base
+// direction (libass, VSFilter). Existing RLMs at the edges are not doubled.
+std::string AssDialogue::AddHebrewRLM(std::string const& text) {
+	static const std::string rlm = "\xE2\x80\x8F";
+	auto has_hebrew = [](std::string const& s) {
+		for (size_t i = 0; i + 1 < s.size(); ++i) {
+			auto b = static_cast<unsigned char>(s[i]);
+			if (b == 0xD6 || b == 0xD7) return true;
+		}
+		return false;
+	};
+	auto wrap = [&](std::string seg) {
+		if (!has_hebrew(seg)) return seg;
+		while (seg.compare(0, rlm.size(), rlm) == 0) seg.erase(0, rlm.size());
+		while (seg.size() >= rlm.size() && seg.compare(seg.size() - rlm.size(), rlm.size(), rlm) == 0)
+			seg.erase(seg.size() - rlm.size());
+		return rlm + seg + rlm;
+	};
+
+	std::string out;
+	out.reserve(text.size() + 12);
+	size_t start = 0;
+	for (size_t i = 0; i + 1 < text.size(); ++i) {
+		if (text[i] == '\\' && (text[i + 1] == 'N' || text[i + 1] == 'n')) {
+			out += wrap(text.substr(start, i - start));
+			out += text.substr(i, 2);
+			start = i + 2;
+			++i;
+		}
+	}
+	out += wrap(text.substr(start));
+	return out;
 }
 
 std::vector<std::unique_ptr<AssDialogueBlock>> AssDialogue::ParseTags() const {
