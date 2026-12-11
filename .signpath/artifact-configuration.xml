@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paste this in SignPath: Project "Aegisub Hebrew" > Artifact configurations > default.
+     GitHub wraps each uploaded artifact in a zip, so the root is <zip-file>.
+     Used for both aegisub.exe and the Aegisub-Hebrew-*.exe installer. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <!-- SignPath may ask to also enforce metadata, e.g. product-name="..." matching the exe's ProductName -->
+    <pe-file-set>
+      <include path="*.exe" min-matches="1" max-matches="1" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>
