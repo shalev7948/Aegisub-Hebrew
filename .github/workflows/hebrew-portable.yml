@@ -1,0 +1,77 @@
+# Hebrew portable pack on top of the OFFICIAL signed Aegisub release.
+# The official exe and DLLs are not rebuilt or changed (so Windows still
+# sees the Aegisub Team signature); only data files are added next to them.
+name: Hebrew portable (official Aegisub)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/hebrew-pack/**'
+      - 'po/he.po'
+      - '.github/workflows/hebrew-portable.yml'
+
+env:
+  AEGISUB_VERSION: '3.5.1'
+  AEGISUB_ZIP_SHA256: 'e8349f18e1bcd4d57e3361683a1289d8ce3f3baebad30228752a41414b444403'
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gettext and jq
+        run: sudo apt-get update && sudo apt-get install -y gettext jq unzip
+
+      - name: Download official Aegisub portable and verify it
+        run: |
+          curl -fL -o official.zip "https://github.com/TypesettingTools/Aegisub/releases/download/v${AEGISUB_VERSION}/Aegisub-${AEGISUB_VERSION}-x64-portable.zip"
+          echo "${AEGISUB_ZIP_SHA256}  official.zip" | sha256sum -c -
+          mkdir official && unzip -q official.zip -d official
+          EXE=$(find official -iname aegisub.exe | head -n1)
+          test -n "$EXE"
+          echo "APPDIR=$(dirname "$EXE")" >> "$GITHUB_ENV"
+          # Hash every official file, to prove later that none was changed
+          (cd official && find . -type f -print0 | sort -z | xargs -0 sha256sum) > official-files.sha256
+          wc -l official-files.sha256
+
+      - name: Add the Hebrew pack (data files only)
+        run: |
+          set -e
+          D="$APPDIR"
+          # Hebrew translation
+          mkdir -p "$D/locale/he"
+          msgfmt --check-format -o "$D/locale/he/aegisub.mo" po/he.po
+          # Translator menus (hides karaoke etc.; nothing is deleted from the program)
+          cp packages/hebrew-pack/menu.json "$D/menu.json"
+          # Hebrew punctuation fix (Automation menu)
+          mkdir -p "$D/automation/autoload"
+          cp packages/hebrew-pack/hebrew-punctuation.lua "$D/automation/autoload/"
+          # Hebrew spell-check dictionary
+          mkdir -p "$D/dictionaries"
+          curl -fL -o "$D/dictionaries/he_IL.aff" https://raw.githubusercontent.com/LibreOffice/dictionaries/master/he_IL/he_IL.aff
+          curl -fL -o "$D/dictionaries/he_IL.dic" https://raw.githubusercontent.com/LibreOffice/dictionaries/master/he_IL/he_IL.dic
+          # Portable settings next to the exe: open in Hebrew, Hebrew spell check
+          PRESET='{"App":{"Language":"he","First Start":false},"Tool":{"Spell Checker":{"Language":"he_IL"}}}'
+          if [ -f "$D/config.json" ]; then
+            jq -s '.[0] * .[1]' "$D/config.json" <(echo "$PRESET") > config.merged && mv config.merged "$D/config.json"
+          else
+            echo "$PRESET" | jq . > "$D/config.json"
+          fi
+          cat "$D/config.json" | head -c 2000; echo
+
+      - name: Verify official files are untouched
+        run: |
+          cd official
+          # config.json may be a merged preset; every other official file must match byte for byte
+          grep -v '/config\.json$' ../official-files.sha256 | sha256sum -c --quiet -
+          echo "All official files (including aegisub.exe) are unchanged."
+          sha256sum "$(find . -iname aegisub.exe | head -n1)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aegisub-Hebrew-Portable-${{ env.AEGISUB_VERSION }}
+          path: official/
