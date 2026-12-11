@@ -1,0 +1,80 @@
+name: Sign Windows executable (SignPath)
+
+# Free open-source code signing by SignPath.io, certificate by SignPath Foundation.
+# Same inputs/outputs as sign-windows.yml, so ci.yml can call either one.
+# Before this works, set in the repo (Settings > Secrets and variables > Actions):
+#   secret   SIGNPATH_API_TOKEN       - API token of a SignPath user with "submitter" rights
+#   variable SIGNPATH_ORGANIZATION_ID - e.g. 00000000-0000-0000-0000-000000000000 (placeholder)
+#   variable SIGNPATH_PROJECT_SLUG    - e.g. aegisub-hebrew (placeholder)
+#   variable SIGNPATH_POLICY_SLUG     - e.g. release-signing (placeholder)
+# The artifact configuration to paste in SignPath is in .signpath/artifact-configuration.xml
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Artifact containing the .exe to sign
+        required: true
+        type: string
+      signed-artifact:
+        description: Name of the artifact to upload the signed .exe as
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  sign:
+    name: Sign (SignPath)
+    runs-on: windows-latest
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: files
+
+      - name: Check input
+        run: |
+          $files = @(Get-ChildItem -LiteralPath files -Recurse -File)
+          if ($files.Count -ne 1 -or $files[0].Extension -ne '.exe') {
+            throw "Expected exactly one .exe to sign, got: $($files.Name -join ', ')"
+          }
+
+      # SignPath needs a GitHub artifact id, so upload the unsigned file again here
+      - name: Upload unsigned file for SignPath
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }} - for SignPath
+          path: files
+          if-no-files-found: error
+
+      - name: Submit signing request to SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # Release signing needs a manual approval in SignPath; allow up to 1 day
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: signed
+
+      - name: Verify signature
+        run: |
+          $file = Get-ChildItem -LiteralPath signed -Recurse -File -Filter *.exe
+          $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
+          Write-Host "$($file.Name): $($signature.Status), signed by $($signature.SignerCertificate.Subject)"
+          if ($signature.Status -ne 'Valid') { throw "$($file.Name) is not validly signed" }
+          if ($signature.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw "Unexpected signer" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.signed-artifact }}
+          path: signed
+          if-no-files-found: error
