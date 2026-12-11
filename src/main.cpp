@@ -371,12 +371,6 @@ bool AegisubApp::OnInit() {
 	return true;
 }
 
-wxLayoutDirection AegisubApp::GetLayoutDirection() const {
-	if (locale.IsRightToLeft())
-		return wxLayout_RightToLeft;
-	return wxApp::GetLayoutDirection();
-}
-
 int AegisubApp::OnExit() {
 	for (auto frame : frames)
 		delete frame;
